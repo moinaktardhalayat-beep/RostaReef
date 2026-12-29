@@ -1,0 +1,185 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* RostaReef.AI — Obsidian rail, porcelain canvas, Royal Blue + Electric Cyan */
+    --alabaster: 248 250 252; /* #F8FAFC canvas */
+    --sandstone: 241 245 249; /* soft panels */
+    --sandline: 226 232 240; /* #E2E8F0 hairlines */
+    --ivory: 255 255 255; /* cards */
+    --sidebar: 11 17 32; /* #0B1120 deep obsidian */
+    --ivory-border: 226 232 240; /* #E2E8F0 */
+    --ink: 15 23 42; /* #0F172A */
+    --warm-slate: 100 116 139; /* #64748B */
+    --teal: 29 78 216; /* royal blue #1D4ED8 */
+    --teal-hover: 30 64 175; /* #1E40AF */
+    --champagne: 8 145 178; /* readable cyan for text accents */
+    --champagne-soft: 224 247 255; /* cyan tint */
+    --emerald: 15 118 110;
+    --emerald-soft: 236 253 245;
+
+    --background: var(--alabaster);
+    --foreground: var(--ink);
+    --card: var(--ivory);
+    --card-foreground: var(--ink);
+    --popover: var(--ivory);
+    --popover-foreground: var(--ink);
+    --primary: var(--teal);
+    --primary-foreground: 255 255 255;
+    --secondary: var(--sandstone);
+    --secondary-foreground: var(--ink);
+    --muted: 241 245 249;
+    --muted-foreground: var(--warm-slate);
+    --accent: var(--champagne-soft);
+    --accent-foreground: var(--ink);
+    --destructive: 220 38 38;
+    --destructive-foreground: 255 255 255;
+    --border: var(--ivory-border);
+    --input: 203 213 225;
+    --ring: 0 212 255; /* #00D4FF focus ring */
+    --radius: 0.875rem;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: rgb(var(--background));
+    color: rgb(var(--foreground));
+    font-family: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-image: none;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    letter-spacing: -0.02em;
+    font-weight: 600;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+  }
+
+  ::selection {
+    background: rgba(0, 212, 255, 0.22);
+  }
+}
+
+@layer base {
+  * {
+    border-color: rgb(var(--border));
+  }
+}
+
+@layer components {
+  .glass-card {
+    background: rgb(var(--card));
+    border: 1px solid rgb(var(--ivory-border));
+    border-radius: 0.875rem;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+    transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease,
+      transform 0.2s ease;
+  }
+
+  .glass-card:hover {
+    border-color: #CBD5E1;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+  }
+
+  .canvas-light {
+    background-color: #F8FAFC;
+    background-image: none;
+  }
+
+  .sidebar-rail {
+    background-color: #0B1120;
+    background-image: linear-gradient(180deg, rgba(0, 212, 255, 0.06), rgba(11, 17, 32, 0) 28%);
+    color: #F8FAFC;
+    border-right-color: #1E293B;
+  }
+
+  .rail-sandstone {
+    background-color: rgb(var(--sandstone));
+    border-right: 1px solid rgb(var(--sandline));
+  }
+
+  .brochure-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 0.875rem;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+  }
+
+  .text-champagne {
+    color: #0891B2;
+  }
+
+  .bg-champagne-glass {
+    background: rgba(0, 212, 255, 0.08);
+  }
+
+  .border-champagne {
+    border-color: rgba(0, 212, 255, 0.35);
+  }
+
+  .pearl-card {
+    background: #ffffff;
+    border: 1px solid #E2E8F0;
+    border-radius: 0.875rem;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+  }
+
+  .fade-in {
+    animation: fadeIn 0.45s ease-out forwards;
+  }
+
+  .slide-up {
+    animation: slideUp 0.4s ease-out forwards;
+  }
+
+  .voice-ring {
+    box-shadow: 0 0 0 0 rgba(0, 212, 255, 0.35);
+    animation: voicePulse 2.2s ease-out infinite;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes voicePulse {
+    0% { box-shadow: 0 0 0 0 rgba(0, 212, 255, 0.35); }
+    70% { box-shadow: 0 0 0 10px rgba(0, 212, 255, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(0, 212, 255, 0); }
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+  }
+}

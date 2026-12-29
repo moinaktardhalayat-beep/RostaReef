@@ -1,0 +1,29 @@
+# Next.js
+.next/
+out/
+build/
+dist/
+
+# Dependencies
+node_modules/
+
+# Environment variables
+.env.local
+.env*.local
+.env
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# WhatsApp demo session
+.wa-auth/
+
+# OS Files
+.DS_Store
+*.pem
+
+# IDE
+.vscode/
+.idea/

@@ -1,0 +1,18 @@
+import { SocialMetricDaily, SocialComment } from "@/types";
+
+export const mockSocialMetrics: SocialMetricDaily[] = [
+  { id: "soc-1", platform: "instagram", views: 184500, likes: 9420, comments_total: 412, shares: 1240, followers: 38400, date: "2026-12-19", created_at: "2026-12-19T00:00:00Z" },
+  { id: "soc-2", platform: "youtube", views: 62300, likes: 3210, comments_total: 185, shares: 410, followers: 19200, date: "2026-12-19", created_at: "2026-12-19T00:00:00Z" },
+  { id: "soc-3", platform: "tiktok", views: 241000, likes: 16800, comments_total: 890, shares: 3420, followers: 52100, date: "2026-12-19", created_at: "2026-12-19T00:00:00Z" },
+  { id: "soc-4", platform: "instagram", views: 176000, likes: 8950, comments_total: 388, shares: 1150, followers: 38150, date: "2026-12-18", created_at: "2026-12-18T00:00:00Z" },
+  { id: "soc-5", platform: "youtube", views: 59800, likes: 3050, comments_total: 172, shares: 380, followers: 19120, date: "2026-12-18", created_at: "2026-12-18T00:00:00Z" },
+  { id: "soc-6", platform: "tiktok", views: 228000, likes: 15900, comments_total: 840, shares: 3190, followers: 51700, date: "2026-12-18", created_at: "2026-12-18T00:00:00Z" },
+];
+
+export const mockSocialComments: SocialComment[] = [
+  { id: "comm-1", platform: "instagram", post_title: "Why AI Follow-Up Beats Manual Calling in 2026", author_handle: "@amit_surat_investor", comment_text: "Is this 70/30 plan available with 50k token? I want 2 units in Delhi or Mumbai. Please DM details in Gujarati or English.", detected_language: "Gujarati", is_high_intent: true, intent_score: 94, intent_reason: "Explicit multi-unit purchase intent, requested payment plan, specified communities", created_at: "2026-12-19T08:14:00Z" },
+  { id: "comm-2", platform: "youtube", post_title: "AI Chatbot vs Manual Replies: Response Time Breakdown 2026", author_handle: "@nri_bangalore_tech", comment_text: "Namaskara sir, looking for AI lead follow-up under AED 10k with high ROI. Can you call me on WhatsApp?", detected_language: "Kannada", is_high_intent: true, intent_score: 91, intent_reason: "Expressed exact budget, target community JVC, direct WhatsApp callback request", created_at: "2026-12-19T07:22:00Z" },
+  { id: "comm-3", platform: "instagram", post_title: "Which AI CRM Delivers Faster Lead Response in 2026?", author_handle: "@deepak_dubai_ventures", comment_text: "Bhai setup 2026 end pakka hai kya? Premium plan mil sakta hai 2M budget pe? DM me pricing breakdown.", detected_language: "Hindi", is_high_intent: true, intent_score: 89, intent_reason: "Premium plan qualification query with 2M budget and handover timeline verification", created_at: "2026-12-18T20:45:00Z" },
+  { id: "comm-4", platform: "tiktok", post_title: "Inside a 24/7 AI Sales Agent for Service Businesses", author_handle: "@sarah_london_expat", comment_text: "Launching a new clinic in September. Looking to automate leads and WhatsApp replies. How do I get started?", detected_language: "English", is_high_intent: true, intent_score: 87, intent_reason: "Expat relocating with planned moving date, seeking ready service with mortgage support", created_at: "2026-12-18T19:10:00Z" },
+  { id: "comm-5", platform: "instagram", post_title: "Top 5 AI Automation Trends of Q2 2026", author_handle: "@random_scroller99", comment_text: "Nice post! Looks awesome bro", detected_language: "English", is_high_intent: false, intent_score: 12, intent_reason: "Generic social praise without real estate purchasing intent", created_at: "2026-12-18T14:00:00Z" },
+];
