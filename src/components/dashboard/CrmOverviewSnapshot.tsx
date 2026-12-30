@@ -25,22 +25,38 @@ const STATUS_COLORS: Record<string, string> = {
   Lost: "#B4553F",
 };
 
-const AREA_COLORS = ["#0E4D54", "#0F766E", "#B89352", "#646D75", "#1B242C"];
+const SOURCE_COLORS: Record<string, string> = {
+  Meta: "#0E4D54",
+  Google: "#0F766E",
+  Website: "#B89352",
+  Social: "#646D75",
+  "Sarvam Voice": "#1B242C",
+};
 
 type StatusDatum = { name: string; value: number };
-type AreaDatum = { name: string; value: number };
+type SourceDatum = { name: string; value: number };
+
+function bucketSource(source: string | null | undefined): string {
+  const s = (source ?? "").toLowerCase();
+  if (!s) return "Website";
+  if (s.includes("sarvam")) return "Sarvam Voice";
+  if (s.includes("google")) return "Google";
+  if (s.includes("meta") || s.includes("facebook")) return "Meta";
+  if (s.includes("instagram") || s.includes("youtube") || s.includes("tiktok") || s.includes("social")) return "Social";
+  if (s.includes("website") || s.includes("direct") || s.includes("manual") || s.includes("whatsapp") || s.includes("twilio")) return "Website";
+  return "Website";
+}
 
 /**
  * CRM Overview Snapshot — strictly live Supabase data (Live mode).
- * Shows lead status distribution and project counts by top area.
+ * Shows lead status distribution and lead counts by source.
  */
 export function CrmOverviewSnapshot() {
-  const { data, loading, error } = useApiData<{ leads: Lead[]; projects: { community: string | null }[] }>(
+  const { data, loading, error } = useApiData<{ leads: Lead[] }>(
     "/api/dashboard/overview"
   );
 
   const leads = data?.leads ?? [];
-  const projects = data?.projects ?? [];
 
   const statusMap = new Map<string, number>();
   for (const lead of leads) statusMap.set(lead.status, (statusMap.get(lead.status) ?? 0) + 1);
@@ -48,29 +64,14 @@ export function CrmOverviewSnapshot() {
     .map(([name, value]) => ({ name, value }))
     .sort((a, b) => b.value - a.value);
 
-  const normalizeArea = (value: unknown): string => {
-    if (typeof value === "string") return value.trim();
-    if (value && typeof value === "object") {
-      const area = value as Record<string, unknown>;
-      const candidate = area.name ?? area.label ?? area.title;
-      if (typeof candidate === "string") return candidate.trim();
-    }
-    return "";
-  };
-
-  const areaMap = new Map<string, number>();
-  for (const project of projects) {
-    // Each project row is `{ community }` from the overview route, but be
-    // defensive: community may come back as a string or an object.
-    const raw = (project as unknown as { community?: unknown }).community;
-    const key = normalizeArea(raw);
-    if (!key || key === "[object Object]") continue;
-    areaMap.set(key, (areaMap.get(key) ?? 0) + 1);
+  const sourceMap = new Map<string, number>();
+  for (const lead of leads) {
+    const key = bucketSource((lead as unknown as { source?: string | null }).source);
+    sourceMap.set(key, (sourceMap.get(key) ?? 0) + 1);
   }
-  const areaData: AreaDatum[] = Array.from(areaMap.entries())
+  const sourceData: SourceDatum[] = Array.from(sourceMap.entries())
     .map(([name, value]) => ({ name, value }))
-    .sort((a, b) => b.value - a.value)
-    .slice(0, 6);
+    .sort((a, b) => b.value - a.value);
 
   const chartHeight = 170;
 
@@ -139,7 +140,7 @@ export function CrmOverviewSnapshot() {
 
       <div className="min-w-0 rounded-xl border border-[#E5DDD0] bg-white/95 p-4 shadow-[0_1px_2px_rgba(27,36,44,0.04),0_10px_30px_-18px_rgba(27,36,44,0.18)] lg:col-span-6">
         <div className="mb-2 flex items-baseline justify-between gap-2">
-          <h3 className="font-display text-lg font-semibold text-ink">Projects by Top Areas</h3>
+          <h3 className="font-display text-lg font-semibold text-ink">Leads by Source</h3>
           <span className="text-[10px] uppercase tracking-wider text-warm-slate/70">Live</span>
         </div>
         {loading && !data && (
@@ -148,15 +149,15 @@ export function CrmOverviewSnapshot() {
           </div>
         )}
         {error && !data && <DataErrorBanner message={error} />}
-        {!loading && !error && areaData.length === 0 && (
+        {!loading && !error && sourceData.length === 0 && (
           <div className="flex h-[170px] flex-col items-center justify-center gap-1 text-center">
-            <p className="text-[12px] text-warm-slate/80">No projects yet</p>
-            <p className="text-[11px] text-warm-slate/60">Add area data to populate this chart.</p>
+            <p className="text-[12px] text-warm-slate/80">No leads yet</p>
+            <p className="text-[11px] text-warm-slate/60">Create a lead or run in Demo mode.</p>
           </div>
         )}
-        {!loading && !error && areaData.length > 0 && (
+        {!loading && !error && sourceData.length > 0 && (
           <ResponsiveContainer width="100%" height={chartHeight}>
-            <BarChart data={areaData} layout="vertical" margin={{ top: 4, right: 12, bottom: 0, left: 0 }}>
+            <BarChart data={sourceData} layout="vertical" margin={{ top: 4, right: 12, bottom: 0, left: 0 }}>
               <XAxis type="number" hide />
               <YAxis
                 type="category"
@@ -176,8 +177,8 @@ export function CrmOverviewSnapshot() {
                 }}
               />
               <Bar dataKey="value" radius={[4, 4, 4, 4]} maxBarSize={18}>
-                {areaData.map((entry, index) => (
-                  <Cell key={entry.name} fill={AREA_COLORS[index % AREA_COLORS.length]} />
+                {sourceData.map((entry) => (
+                  <Cell key={entry.name} fill={SOURCE_COLORS[entry.name] ?? "#646D75"} />
                 ))}
               </Bar>
             </BarChart>

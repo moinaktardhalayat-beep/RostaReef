@@ -1662,10 +1662,11 @@ export function SarvamVoiceAgent({
           interaction_type: InteractionType.CALL,
           input_sample_rate: 16000,
           output_sample_rate: 16000,
-          initial_language_name: language as never,
-          agent_variables: {
-            knowledge_base: buildVoiceKnowledgeBase(knowledgeBase),
-          },
+          initial_language_name: (
+            ["English", "Hindi", "Kannada", "Malayalam", "Marathi"].includes(language)
+              ? language
+              : "English"
+          ) as never,
         },
         audioInterface,
         platform: "browser",

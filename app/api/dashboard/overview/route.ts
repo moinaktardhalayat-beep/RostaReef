@@ -23,13 +23,13 @@ export async function GET(): Promise<Response> {
   }
 
   try {
-    const leads = await admin.from("leads").select("id,status").order("created_at", { ascending: false });
+    const leads = await admin.from("leads").select("id,status,source").order("created_at", { ascending: false });
 
     if (leads.error) throw leads.error;
 
     return NextResponse.json(
       {
-        leads: (leads.data ?? []) as unknown as Array<{ id: string; status: string }>,
+        leads: (leads.data ?? []) as unknown as Array<{ id: string; status: string; source: string | null }>,
         // Real-estate project data was removed in Step 1; keep the field so the
         // dashboard snapshot stays compatible until its panels are re-wired.
         projects: [] as Array<{ community: string | null }>,
