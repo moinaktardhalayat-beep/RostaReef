@@ -200,7 +200,15 @@ export function LeadsTable({ leads }: { leads: Lead[] }) {
                   <td className="px-6 py-3.5">
                     <ScoreBadge lead={lead} />
                   </td>
-                  <td className="px-6 py-3.5 text-sm text-warm-slate">{lead.source}</td>
+                  <td className="px-6 py-3.5">
+                    {lead.source === "Sarvam Voice" ? (
+                      <span className="inline-flex items-center rounded-full border border-cyan/30 bg-cyan-soft px-2 py-1 text-[10px] font-medium text-cyan">
+                        Sarvam Voice
+                      </span>
+                    ) : (
+                      <span className="text-sm text-warm-slate">{lead.source}</span>
+                    )}
+                  </td>
                   <td className="px-6 py-3.5 text-right">
                     <ChevronRight size={14} className="text-warm-slate/50 transition-colors group-hover:text-champagne" />
                   </td>

@@ -1601,6 +1601,31 @@ export function SarvamVoiceAgent({
         throw new Error("Microphone access is not available in this browser");
       }
 
+      // Unlock audio in the click gesture before any await.
+      try {
+        const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+        if (Ctx) {
+          const unlockCtx = new Ctx();
+          void unlockCtx.resume();
+          console.info("[SarvamVoiceAgent] audio context unlocked", { state: unlockCtx.state });
+          window.setTimeout(() => void unlockCtx.close().catch(() => undefined), 1000);
+        }
+      } catch (audioCtxErr) {
+        console.warn("[SarvamVoiceAgent] audio context unlock warning (continuing)", audioCtxErr);
+      }
+
+      // Request mic permission in the same user click gesture.
+      // The SDK also requests the mic, but it does that after the WebSocket opens.
+      // This probe makes the permission available now; we stop the probe tracks at once.
+      console.info("[SarvamVoiceAgent] requesting microphone permission");
+      const micProbe = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const probeTracks = micProbe.getAudioTracks();
+      console.info("[SarvamVoiceAgent] microphone permission granted", {
+        trackCount: probeTracks.length,
+        tracks: probeTracks.map((t) => ({ label: t.label, readyState: t.readyState, enabled: t.enabled })),
+      });
+      probeTracks.forEach((t) => t.stop());
+
       // Use the SDK's default constructor/constraints: BrowserAudioInterface
       // already applies its own getUserMedia fallbacks (sampleRate -> base
       // constraints -> { audio: true }), so passing strict device constraints
@@ -1608,13 +1633,30 @@ export function SarvamVoiceAgent({
       const audioInterface = new BrowserAudioInterface();
       audioInterfaceRef.current = audioInterface;
 
+      const configRes = await fetch("/api/agent/sarvam-config", { cache: "no-store" });
+      const configJson = (await configRes.json().catch(() => ({}))) as {
+        org_id?: string;
+        workspace_id?: string;
+        app_id?: string;
+        error?: string;
+      };
+      if (!configRes.ok || !configJson.org_id || !configJson.app_id) {
+        throw new Error(configJson?.error ?? "Sarvam Samvaad configuration is unavailable");
+      }
+      console.info("[SarvamVoiceAgent] config loaded", {
+        hasOrgId: Boolean(configJson.org_id),
+        hasWorkspaceId: Boolean(configJson.workspace_id),
+        hasAppId: Boolean(configJson.app_id),
+        appId: configJson.app_id,
+      });
+
       const agent = new ConversationAgent({
         apiKey: "",
         baseUrl: "/api/agent/sarvam-session/",
         config: {
-          org_id: "01a25c44-6db3-7d78-a6c8-5ee92a57630d",
-          workspace_id: "01a25c44-6db8-7a8a-95d9-1fbeb5918bf8",
-          app_id: "Dubai-Real--3dc189ea-c543",
+          org_id: configJson.org_id,
+          workspace_id: configJson.workspace_id ?? "",
+          app_id: configJson.app_id,
           user_identifier: sessionId,
           user_identifier_type: "custom",
           interaction_type: InteractionType.CALL,
@@ -1626,6 +1668,7 @@ export function SarvamVoiceAgent({
           },
         },
         audioInterface,
+        platform: "browser",
         stateCallback: (state: AgentState, previousState: AgentState) => {
           const mapped: VoiceStatus =
             state === AgentState.IDLE
@@ -1643,10 +1686,10 @@ export function SarvamVoiceAgent({
               : "Ended";
           statusRef.current = mapped;
           setStatus(mapped);
-          console.debug("[SarvamVoiceAgent] state", { state, previousState });
+          console.info("[SarvamVoiceAgent] state", { state, previousState, mapped });
         },
         eventCallback: async (event: ServerEventBase) => {
-          console.debug("[SarvamVoiceAgent] event", { type: (event as { type?: string }).type, event });
+          console.debug("[SarvamVoiceAgent] event", { type: (event as { type?: string }).type });
           const eventType = (event as { type?: string }).type;
           const eventTypeStr = String(eventType ?? "");
           if (
@@ -1663,15 +1706,17 @@ export function SarvamVoiceAgent({
           }
         },
         transcriptCallback: async (msg: ServerTranscriptMsg) => {
-          console.debug("[SarvamVoiceAgent] transcript", { role: msg.role, content: msg.content });
+          console.info("[SarvamVoiceAgent] transcript", { role: msg.role, hasContent: Boolean(msg.content) });
           lastAudioAtRef.current = Date.now();
           const role = msg.role === "user" ? "user" : "assistant";
           appendTurn(role, msg.content ?? "");
         },
         startCallback: async () => {
+          console.info("[SarvamVoiceAgent] start callback");
           setStatus("Connected");
         },
         endCallback: async () => {
+          console.info("[SarvamVoiceAgent] end callback");
           await cleanup();
           stopWatchdog();
           setStatus("Ended");
@@ -1682,16 +1727,22 @@ export function SarvamVoiceAgent({
       // Never let unmute() block startup or the mic: fire-and-forget and log only.
       try {
         agent.unmute();
+        console.info("[SarvamVoiceAgent] unmute requested");
       } catch (unmuteErr) {
-        console.debug("[SarvamVoiceAgent] unmute failed (ignored)", unmuteErr);
+        console.warn("[SarvamVoiceAgent] unmute failed (ignored)", unmuteErr);
       }
       statusRef.current = "Connecting";
       setStatus("Connecting");
       ensureWatchdog();
+      console.info("[SarvamVoiceAgent] starting session", { sessionId });
       await agent.start();
       // start() resolves once the signed URL is fetched; wait briefly for the socket.
-      await agent.waitForConnect(10);
-      setStatus("Connected");
+      const connected = await agent.waitForConnect(10);
+      console.info("[SarvamVoiceAgent] waitForConnect result", { connected, state: agent.getState() });
+      if (!connected) {
+        throw new Error("Voice session did not connect within 10 seconds");
+      }
+      // Do not force "Connected" here; stateCallback maps real SDK states (Connected/Listening/Speaking).
     } catch (err) {
       // Log the full error (name/message/stack) for diagnosis and surface the
       // real error name/message in the UI instead of guessing at mic permissions.

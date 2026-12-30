@@ -170,32 +170,38 @@ export default function LeadsPage() {
             <IntegrationStatusBar />
           </div>
 
-          <div className="grid w-full grid-cols-1 gap-4 md:grid-cols-2">
-            <div className="flex-1 relative">
-              <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-warm-slate" />
+          <div className="flex w-full items-center gap-3">
+            <div className="relative flex-1">
+              <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
               <input
                 type="text"
                 placeholder="Search leads by name, phone, or source..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full pl-10 pr-4 py-3 rounded-xl bg-champagne-soft/60 border border-champagne/20 text-ink placeholder-warm-slate/70 focus:border-champagne focus:ring-1 focus:ring-champagne outline-none transition-all"
+                className="h-11 w-full rounded-lg border border-[#E2E8F0] bg-white pl-10 pr-4 text-sm text-slate-700 placeholder-slate-400 outline-none transition-all focus:border-[#1D4ED8] focus:ring-1 focus:ring-[#00D4FF]"
               />
             </div>
-            <div className="flex flex-wrap gap-2">
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              aria-label="Filter leads by status"
+              className="h-11 rounded-lg border border-[#E2E8F0] bg-white px-3 pr-8 text-sm text-slate-700 outline-none transition-all focus:border-[#1D4ED8] focus:ring-1 focus:ring-[#00D4FF]"
+            >
               {statuses.map((s) => (
-                <button
-                  key={s}
-                  onClick={() => setStatusFilter(s)}
-                  className={`px-4 py-2 rounded-xl text-xs font-medium border transition-colors ${
-                    statusFilter === s
-                      ? "border-champagne/50 bg-champagne-soft text-[#6E5A38]"
-                      : "bg-champagne-soft/50 border-champagne/20 text-warm-slate hover:text-ink hover:border-champagne/40"
-                  }`}
-                >
-                  {s}
-                </button>
+                <option key={s} value={s}>
+                  {s === "All" ? "All Statuses" : s}
+                </option>
               ))}
-            </div>
+            </select>
+            {statusFilter !== "All" && (
+              <button
+                type="button"
+                onClick={() => setStatusFilter("All")}
+                className="h-11 rounded-lg border border-[#E2E8F0] bg-white px-3 text-sm font-medium text-slate-600 transition-colors hover:border-[#1D4ED8] hover:text-[#1D4ED8]"
+              >
+                Reset
+              </button>
+            )}
           </div>
 
           <div className="mt-6">

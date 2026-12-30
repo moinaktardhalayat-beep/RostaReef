@@ -309,7 +309,7 @@ export default function KnowledgeBasePage() {
                 <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
                 <input
                   type="text"
-                  placeholder="Search title, content, or market benchmark..."
+                  placeholder="Search title, content, or typical market..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   className="w-full rounded-xl border border-slate-200/20 bg-slate-100/60 py-2.5 pl-9 pr-3 text-sm text-slate-900 placeholder-warm-slate/70 outline-none transition-all focus:border-slate-200 focus:ring-1 focus:ring-champagne"
