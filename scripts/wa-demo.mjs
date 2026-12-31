@@ -340,6 +340,7 @@ async function startBot() {
     if (qr) {
       console.log("\nScan this QR code with WhatsApp → Linked Devices:\n");
       qrcode.generate(qr, { small: true }, (code) => console.log(code));
+      console.log("QR URL: https://api.qrserver.com/v1/create-qr-code/?size=400x400&data=" + encodeURIComponent(qr));
     }
     if (connection === "open") {
       console.log(`[wa-demo] ${stamp()} connected to WhatsApp`);
